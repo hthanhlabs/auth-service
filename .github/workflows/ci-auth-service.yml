@@ -3,13 +3,13 @@ name: CI - Auth Service
 on:
   push:
     branches: ["main"]
-  pull_request:
-    branches: [ "main" ]
     paths-ignore:
       - '**.md'
       - '.env.example'
       - '.gitignore'
       - '.gitattributes'
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
