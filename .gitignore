@@ -33,9 +33,18 @@ out/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
+### IDE ###
 .vscode/
+.idea/
+
+# Maven
+target/
 
 ### Environment ###
 .env.local
 .env
+!.env.example
+
+
+# Logs
+*.log
