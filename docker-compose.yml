@@ -1,27 +1,24 @@
 services:
   auth-service:
-    image: huuthanhmay14th/auth-service:latest
-    container_name: auth-service
+    image: huuthanhmay14th/auth-service:${IMAGE_TAG:-latest}
     expose:
       - "9000"
     environment:
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-    # depends_on:
-    #   microservice-postgres:
-    #     condition: service_healthy
-    #   microservice-redis:
-    #     condition: service_healthy
-    #   eureka-server:
-    #     condition: service_healthy
-    #   config-server:
-    #     condition: service_healthy
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:9091/actuator/health | grep -q UP || exit 1" ]
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 60s
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     networks:
       - microservices-network
     restart: unless-stopped
