@@ -84,7 +84,9 @@ public class AuthService {
                 .roles(Set.of(userRole))
                 .build();
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        log.info("User registered userId={}", saved.getId());
+        return saved;
     }
 
     @Transactional
@@ -106,6 +108,7 @@ public class AuthService {
         }
 
         // 5. Cap phat Access Token va Refresh Token
+        log.info("Login succeeded userId={}", user.getId());
         return issueTokenPair(user, UUID.randomUUID());
 
     }
@@ -224,6 +227,7 @@ public class AuthService {
         }
 
         if(targetUserId != null) {
+            log.info("Logout userId={}", targetUserId);
             refreshTokenRepository.revokeAllByUserId(targetUserId, now);
             userRepository.findById(targetUserId).ifPresent(user -> {
                 user.setTokenVersion(user.getTokenVersion() + 1);

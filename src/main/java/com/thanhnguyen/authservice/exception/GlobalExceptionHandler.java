@@ -4,6 +4,7 @@ import com.thanhnguyen.authservice.dto.response.ApiErrorResponse;
 import com.thanhnguyen.authservice.exception.AuthExceptions.*;
 import com.thanhnguyen.authservice.web.RequestTraceResolver;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 @RequiredArgsConstructor
+@Slf4j
 public class GlobalExceptionHandler {
 
     private final RequestTraceResolver traceResolver;
@@ -119,6 +121,7 @@ public class GlobalExceptionHandler {
             Exception ex,
             ServerHttpRequest request
     ) {
+        log.error("Unhandled error path={}", request.getPath().value(), ex);
         return buildError(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "AUTH_INTERNAL_ERROR",
@@ -135,6 +138,10 @@ public class GlobalExceptionHandler {
             ServerHttpRequest request,
             Map<String, String> fieldErrors
     ) {
+        if (status.is4xxClientError()) {
+            log.warn("Request rejected status={} code={} path={}",
+                    status.value(), code, request != null ? request.getPath().value() : null);
+        }
         String traceId = traceResolver.resolveTraceId(request);
         ApiErrorResponse body = ApiErrorResponse.of(
                 status.value(),
