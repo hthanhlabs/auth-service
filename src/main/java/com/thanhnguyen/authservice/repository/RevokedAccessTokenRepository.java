@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
-import java.util.UUID;
 
 public interface RevokedAccessTokenRepository extends JpaRepository<RevokedAccessToken, String> {
     boolean existsByJtiAndExpiresAtAfter(String jti, Instant now);

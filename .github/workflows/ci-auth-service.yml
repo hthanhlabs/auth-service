@@ -43,7 +43,7 @@ jobs:
       - name: Run tests and build JAR
         env:
           JWT_SECRET: test-only-secret-key-for-api-gateway-testing-123456789
-        run: chmod +x gradlew && ./gradlew test bootJar --no-daemon
+        run: chmod +x gradlew && ./gradlew spotlessCheck test jacocoTestCoverageVerification bootJar --no-daemon
 
       - name: Upload test reports
         if: always()
@@ -53,6 +53,7 @@ jobs:
           path: |
             build/reports/tests/
             build/test-results/
+            build/reports/jacoco/
           retention-days: 14
 
       - name: Upload JAR artifact
