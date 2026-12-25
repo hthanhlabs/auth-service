@@ -8,6 +8,7 @@ services:
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:9091/actuator/health | grep -q UP || exit 1" ]
       interval: 15s
