@@ -12,4 +12,5 @@ class AuthServiceApplicationTests {
     void contextLoads() {
     }
 
+
 }

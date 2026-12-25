@@ -110,7 +110,7 @@ public class AuthService {
 
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public TokenPair refresh(String rawRefreshToken)
     {
         // 1. Kiem tra Blank & null
@@ -223,7 +223,7 @@ public class AuthService {
             }
         }
 
-        if(targetUserId == null) {
+        if(targetUserId != null) {
             refreshTokenRepository.revokeAllByUserId(targetUserId, now);
             userRepository.findById(targetUserId).ifPresent(user -> {
                 user.setTokenVersion(user.getTokenVersion() + 1);
