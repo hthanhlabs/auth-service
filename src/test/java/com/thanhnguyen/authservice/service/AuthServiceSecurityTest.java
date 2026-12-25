@@ -7,7 +7,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
+import java.time.Duration;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -30,6 +34,9 @@ class AuthServiceSecurityTest {
         TokenPair pair = registerAndLogin();
 
         authService.logout(null, pair.refreshToken());
+
+        verify(revokedTokenCacheService)
+                .publishTokenVersion(eq(pair.userId()), eq(1L), any(Duration.class));
 
         assertThatThrownBy(() -> authService.refresh(pair.refreshToken()))
                 .isInstanceOf(InvalidTokenException.class);
