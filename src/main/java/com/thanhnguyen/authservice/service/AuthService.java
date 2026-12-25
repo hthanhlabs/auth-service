@@ -24,6 +24,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
@@ -141,8 +142,7 @@ public class AuthService {
         {
             log.warn("Phat hien Refresh Token bi tai su dung tu userId={}, familyId={}", user.getId(), storedToken.getFamilyId());
             refreshTokenRepository.revokeAllByFamilyId(storedToken.getFamilyId(), now);
-            user.setTokenVersion(user.getTokenVersion() + 1);
-            userRepository.save(user);
+            revokeAccessTokens(user);
             throw new InvalidTokenException("Phat hien Refresh Token tai su dung, da thu hoi toan bo token");
         }
 
@@ -229,11 +229,16 @@ public class AuthService {
         if(targetUserId != null) {
             log.info("Logout userId={}", targetUserId);
             refreshTokenRepository.revokeAllByUserId(targetUserId, now);
-            userRepository.findById(targetUserId).ifPresent(user -> {
-                user.setTokenVersion(user.getTokenVersion() + 1);
-                userRepository.save(user);
-            });
+            userRepository.findById(targetUserId).ifPresent(this::revokeAccessTokens);
         }
+    }
+
+    private void revokeAccessTokens(User user) {
+        long version = user.getTokenVersion() + 1;
+        user.setTokenVersion(version);
+        userRepository.save(user);
+        revokedTokenCacheService.publishTokenVersion(
+                user.getId(), version, Duration.ofSeconds(jwtProperties.getAccessTokenTtlSeconds()));
     }
 
     // Ham check header BEARER
@@ -290,7 +295,6 @@ public class AuthService {
         );
 
     }
-
 
     // Ham kiem tra trang thai tai khoan co phai 'ACTIVE' khong
     private void ensureAccountActive(User user) {

@@ -14,6 +14,11 @@
 ### Test và chất lượng
 - Thêm unit test, integration test với Testcontainers, JaCoCo, Spotless.
 
+### Thu hồi và dọn token
+- Ghi `tokenVersion` vào Redis khi logout hoặc phát hiện dùng lại token.
+- Thêm job hằng ngày xoá token đã hết hạn.
+- Gỡ dependency Spring Cloud Gateway không dùng đến.
+
 ### Khác
 - Truyền `REDIS_PASSWORD` vào container.
 - Lỗi phía client (ví dụ sai content type) trả 4xx thay vì 500.

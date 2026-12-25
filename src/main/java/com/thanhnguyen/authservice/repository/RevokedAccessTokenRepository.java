@@ -14,4 +14,8 @@ public interface RevokedAccessTokenRepository extends JpaRepository<RevokedAcces
     @Modifying
     @Query("DELETE FROM RevokedAccessToken r WHERE r.expiresAt <= :now")
     int deleteExpiredBefore(@Param("now") Instant now);
+
+    @Modifying
+    @Query("DELETE FROM RefreshToken t WHERE t.expiresAt < :now")
+    int deleteExpired(@Param("now") Instant now);
 }
