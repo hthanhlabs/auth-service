@@ -67,6 +67,8 @@ dependencies {
 
     // H2 chỉ dùng khi test
     testRuntimeOnly 'com.h2database:h2'
+
+    implementation 'io.micrometer:context-propagation'
 }
 
 

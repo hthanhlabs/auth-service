@@ -8,20 +8,12 @@ import java.util.UUID;
 @Component
 public class RequestTraceResolver {
 
+    public static final String HEADER_CORRELATION_ID = "X-Correlation-Id";
     public static final String HEADER_TRACE_ID = "X-Trace-Id";
     public static final String HEADER_REQUEST_ID = "X-Request-Id";
 
     public String resolveTraceId(ServerHttpRequest request) {
-        if (request != null) {
-            String traceId = request.getHeaders().getFirst(HEADER_TRACE_ID);
-            if (traceId != null && !traceId.isBlank()) {
-                return traceId.trim();
-            }
-            String requestId = request.getHeaders().getFirst(HEADER_REQUEST_ID);
-            if (requestId != null && !requestId.isBlank()) {
-                return requestId.trim();
-            }
-        }
-        return UUID.randomUUID().toString();
+        String id = request != null ? request.getHeaders().getFirst(HEADER_CORRELATION_ID) : null;
+        return id != null ? id : UUID.randomUUID().toString();
     }
 }
