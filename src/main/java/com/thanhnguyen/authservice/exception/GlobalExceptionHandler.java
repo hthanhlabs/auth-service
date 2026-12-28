@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebInputException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -72,17 +73,43 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            org.springframework.dao.DataIntegrityViolationException ex,
+            ServerHttpRequest request
+     ) {
+        log.warn("Unique constraint violated during write path={}", request.getPath().value());
+        return buildError(
+                HttpStatus.CONFLICT,
+                "AUTH_DUPLICATE_ACCOUNT",
+                "Username hoac Email da ton tai",
+                request,
+                null
+        );
+    }
+
+    @ExceptionHandler(TokenReuseDetectedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTokenReuse(
+            TokenReuseDetectedException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(
+                HttpStatus.UNAUTHORIZED,
+                "AUTH_TOKEN_REUSE_DETECTED",
+                ex.getMessage(),
+                request,
+                null
+        );
+    }
+
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidToken(
             InvalidTokenException ex,
             ServerHttpRequest request
     ) {
-        String code = ex.getMessage() != null && ex.getMessage().toLowerCase().contains("reuse")
-                ? "AUTH_TOKEN_REUSE_DETECTED"
-                : "AUTH_INVALID_TOKEN";
         return buildError(
                 HttpStatus.UNAUTHORIZED,
-                code,
+                "AUTH_INVALID_TOKEN",
                 ex.getMessage(),
                 request,
                 null

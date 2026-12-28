@@ -126,7 +126,7 @@ public class AuthService {
         Instant now = Instant.now();
         String tokenHash = tokenHasher.sha256hex(rawRefreshToken.trim());
 
-        RefreshToken storedToken = refreshTokenRepository.findByTokenHash(tokenHash)
+        RefreshToken storedToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
                 .orElseThrow(() -> new InvalidTokenException("Refresh Token khong hop le"));
 
         // 3. Kiem tra token co het han khong
@@ -143,7 +143,7 @@ public class AuthService {
             log.warn("Phat hien Refresh Token bi tai su dung tu userId={}, familyId={}", user.getId(), storedToken.getFamilyId());
             refreshTokenRepository.revokeAllByFamilyId(storedToken.getFamilyId(), now);
             revokeAccessTokens(user);
-            throw new InvalidTokenException("Phat hien Refresh Token tai su dung, da thu hoi toan bo token");
+            throw new TokenReuseDetectedException("Phat hien Refresh Token tai su dung, da thu hoi toan bo token");
         }
 
         // 6. Kiem tra trang thai tai khoan
