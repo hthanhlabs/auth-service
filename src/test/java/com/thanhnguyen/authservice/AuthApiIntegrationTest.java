@@ -1,7 +1,5 @@
 package com.thanhnguyen.authservice;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.thanhnguyen.authservice.service.RevokedTokenCacheService;
 
 import org.junit.jupiter.api.Test;
@@ -16,10 +14,13 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Map;
 import java.util.concurrent.*;
 import java.util.stream.IntStream;
-import java.util.List;
 
 
 @SpringBootTest(properties = {
@@ -63,6 +64,70 @@ class AuthApiIntegrationTest {
                 .expectStatus().isOk();
         post(client, "/api/auth/refresh", Map.of("refreshToken", refreshToken))
                 .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void assignRoleRequiresAdminHeader() {
+        WebTestClient client = WebTestClient.bindToApplicationContext(context).build();
+        Map<String, String> account = Map.of(
+                "username", "rtest01", "email", "rtest01@example.com", "password", "Passw0rd!123");
+
+        Map<?, ?> registerBody = post(client, "/api/auth/register", account)
+                .expectStatus().isCreated()
+                .expectBody(Map.class)
+                .returnResult()
+                .getResponseBody();
+        String userId = (String) ((Map<?, ?>) registerBody.get("data")).get("id");
+
+        // Khong co header X-User-Roles -> 403
+        client.post()
+                .uri("/api/auth/users/" + userId + "/roles")
+                .bodyValue(Map.of("role", "ROLE_REVIEWER"))
+                .exchange()
+                .expectStatus().isForbidden();
+
+        // Header co nhung khong phai ROLE_ADMIN -> 403
+        client.post()
+                .uri("/api/auth/users/" + userId + "/roles")
+                .header("X-User-Roles", "ROLE_USER")
+                .bodyValue(Map.of("role", "ROLE_REVIEWER"))
+                .exchange()
+                .expectStatus().isForbidden();
+
+        // Header co ROLE_ADMIN -> 200, role duoc gan
+        Map<?, ?> assignBody = client.post()
+                .uri("/api/auth/users/" + userId + "/roles")
+                .header("X-User-Roles", "ROLE_ADMIN")
+                .bodyValue(Map.of("role", "ROLE_REVIEWER"))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(Map.class)
+                .returnResult()
+                .getResponseBody();
+
+        @SuppressWarnings("unchecked")
+        List<String> roles = (List<String>) ((Map<?, ?>) assignBody.get("data")).get("roles");
+        assertThat(roles).containsExactlyInAnyOrder("ROLE_USER", "ROLE_REVIEWER");
+    }
+
+    @Test
+    void removeRoleCannotRemoveBaseRoleViaApi() {
+        WebTestClient client = WebTestClient.bindToApplicationContext(context).build();
+        Map<String, String> account = Map.of(
+                "username", "rtest02", "email", "rtest02@example.com", "password", "Passw0rd!123");
+
+        Map<?, ?> registerBody = post(client, "/api/auth/register", account)
+                .expectStatus().isCreated()
+                .expectBody(Map.class)
+                .returnResult()
+                .getResponseBody();
+        String userId = (String) ((Map<?, ?>) registerBody.get("data")).get("id");
+
+        client.delete()
+                .uri("/api/auth/users/" + userId + "/roles/ROLE_USER")
+                .header("X-User-Roles", "ROLE_ADMIN")
+                .exchange()
+                .expectStatus().isEqualTo(409);
     }
 
 
