@@ -12,6 +12,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
+import com.thanhnguyen.authservice.domain.entity.Role;
+import com.thanhnguyen.authservice.domain.entity.User;
+import com.thanhnguyen.authservice.exception.AuthExceptions.InvalidRoleOperationException;
+import com.thanhnguyen.authservice.exception.AuthExceptions.ResourceNotFoundException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.Duration;
 import java.util.UUID;
 
@@ -64,5 +71,67 @@ class AuthServiceSecurityTest {
         String username = "u" + UUID.randomUUID().toString().substring(0, 8);
         authService.register(username, username + "@example.com", PASSWORD);
         return authService.login(username, PASSWORD);
+    }
+
+    @Test
+    void assignRoleAddsNewRole() {
+        TokenPair pair = registerAndLogin();
+
+        User updated = authService.assignRole(pair.userId(), "ROLE_REVIEWER");
+
+        assertThat(updated.getRoles())
+                .extracting(Role::getName)
+                .containsExactlyInAnyOrder("ROLE_USER", "ROLE_REVIEWER");
+    }
+
+    @Test
+    void assignRoleIsIdempotentWhenAlreadyAssigned() {
+        TokenPair pair = registerAndLogin();
+        authService.assignRole(pair.userId(), "ROLE_REVIEWER");
+
+        User updated = authService.assignRole(pair.userId(), "ROLE_REVIEWER");
+
+        assertThat(updated.getRoles())
+                .extracting(Role::getName)
+                .containsExactlyInAnyOrder("ROLE_USER", "ROLE_REVIEWER");
+    }
+
+    @Test
+    void assignRoleThrowsWhenRoleDoesNotExist() {
+        TokenPair pair = registerAndLogin();
+
+        assertThatThrownBy(() -> authService.assignRole(pair.userId(), "ROLE_NOT_EXIST"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void removeRoleCannotRemoveBaseRole() {
+        TokenPair pair = registerAndLogin();
+
+        assertThatThrownBy(() -> authService.removeRole(pair.userId(), "ROLE_USER"))
+                .isInstanceOf(InvalidRoleOperationException.class);
+    }
+
+    @Test
+    void removeRoleRemovesNonBaseRole() {
+        TokenPair pair = registerAndLogin();
+        authService.assignRole(pair.userId(), "ROLE_REVIEWER");
+
+        User updated = authService.removeRole(pair.userId(), "ROLE_REVIEWER");
+
+        assertThat(updated.getRoles())
+                .extracting(Role::getName)
+                .containsExactly("ROLE_USER");
+    }
+
+    @Test
+    void removeRoleIsIdempotentWhenNotAssigned() {
+        TokenPair pair = registerAndLogin();
+
+        User updated = authService.removeRole(pair.userId(), "ROLE_REVIEWER");
+
+        assertThat(updated.getRoles())
+                .extracting(Role::getName)
+                .containsExactly("ROLE_USER");
     }
 }
