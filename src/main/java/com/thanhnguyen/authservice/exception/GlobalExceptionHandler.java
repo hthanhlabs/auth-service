@@ -116,6 +116,22 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(HttpStatus.FORBIDDEN, "AUTH_ACCESS_DENIED", ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(InvalidRoleOperationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRoleOperation(
+            InvalidRoleOperationException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(HttpStatus.CONFLICT, "AUTH_INVALID_ROLE_OPERATION", ex.getMessage(), request, null);
+    }
+
     @ExceptionHandler(AccountNotActiveException.class)
     public ResponseEntity<ApiErrorResponse> handleAccountNotActive(
             AccountNotActiveException ex,

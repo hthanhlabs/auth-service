@@ -32,6 +32,12 @@ public class AuthExceptions {
         }
     }
 
+    public static class InvalidRoleOperationException extends RuntimeException {
+        public InvalidRoleOperationException(String message) {
+            super(message);
+        }
+    }
+
     public static class AccountNotActiveException extends RuntimeException {
         public AccountNotActiveException(String message) {
             super(message);

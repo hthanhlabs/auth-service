@@ -91,6 +91,41 @@ public class AuthService {
     }
 
     @Transactional
+    public User assignRole(UUID targetUserId, String roleName) {
+        User user = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay user: " + targetUserId));
+
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay Role: " + roleName));
+
+        if (!user.getRoles().add(role)) {
+            return user; // da co role nay, khong lam gi them
+        }
+
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public User removeRole(UUID targetUserId, String roleName) {
+        if (DEFAULT_ROLE.equals(roleName)) {
+            throw new InvalidRoleOperationException("Khong the go role mac dinh " + DEFAULT_ROLE);
+        }
+
+        User user = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay user: " + targetUserId));
+
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay Role: " + roleName));
+
+        if (!user.getRoles().contains(role)) {
+            return user;
+        }
+
+        user.getRoles().remove(role);
+        return userRepository.save(user);
+    }
+
+    @Transactional
     public TokenPair login(String rawIdentifier, String rawPassword)
     {
         // 1. Chuan hoa identifier (username hoac email)

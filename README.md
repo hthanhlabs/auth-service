@@ -84,6 +84,8 @@ Lỗi có cùng cấu trúc, `success: false`, không có `data`, và có thêm 
 | 401 | `AUTH_INVALID_TOKEN` | Refresh token sai, hết hạn hoặc đã bị thu hồi |
 | 401 | `AUTH_TOKEN_REUSE_DETECTED` | Refresh token đã bị thu hồi trước đó bị dùng lại — toàn bộ family bị thu hồi |
 | 404 | `AUTH_RESOURCE_NOT_FOUND` | Thiếu dữ liệu hệ thống (role mặc định) |
+| 403 | `AUTH_ACCESS_DENIED` | Không phải `ROLE_ADMIN` khi gọi API cấp/gỡ role |
+| 409 | `AUTH_INVALID_ROLE_OPERATION` | Gỡ role cuối cùng của user |
 | 409 | `AUTH_DUPLICATE_ACCOUNT` | Trùng username hoặc email |
 | 423 | `AUTH_ACCOUNT_NOT_ACTIVE` | Tài khoản không ở trạng thái `ACTIVE` |
 | 4xx | `AUTH_REQUEST_ERROR` | Lỗi request khác, ví dụ 415 |
