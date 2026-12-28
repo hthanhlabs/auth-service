@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+### Role reviewer
+- Thêm `ROLE_REVIEWER`.
+- API gán/gỡ role (`POST`/`DELETE /api/auth/users/{userId}/roles...`), chỉ `ROLE_ADMIN` gọi được.
+- Không cho gỡ `ROLE_USER` (role nền tảng mọi tài khoản đều có).
+- Tài khoản `ROLE_ADMIN` đầu tiên phải seed thủ công bằng SQL, xem README.
+
 ### Sửa lỗi xử lý đồng thời
 - Trùng đăng ký đồng thời (hai request cùng username/email) trả 409 thay vì 500: bắt `DataIntegrityViolationException` ở tầng constraint, vì check tồn tại trước đó không chặn được race.
 - Thêm mã `AUTH_TOKEN_REUSE_DETECTED` dùng exception type riêng (`TokenReuseDetectedException`) thay vì dò chuỗi message.

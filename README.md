@@ -28,6 +28,8 @@ Base path: `/api/auth`. Body dạng `application/json`.
 | POST | `/login` | Đăng nhập bằng username hoặc email | 200 |
 | POST | `/refresh` | Đổi refresh token lấy cặp token mới | 200 |
 | POST | `/logout` | Thu hồi token | 200 |
+| POST | `/users/{userId}/roles` | Gán role cho user (chỉ `ROLE_ADMIN`) | 200 |
+| DELETE | `/users/{userId}/roles/{role}` | Gỡ role khỏi user (chỉ `ROLE_ADMIN`) | 200 |
 
 ### Đăng ký
 
@@ -100,6 +102,7 @@ Lỗi có cùng cấu trúc, `success: false`, không có `data`, và có thêm 
 - **Logout:** thu hồi mọi refresh token của user; `jti` của access token được gửi kèm được ghi vào database và Redis (`revoked:jti:<jti>`). Gateway từ chối token có `jti` này.
 - Mật khẩu được hash bằng BCrypt.
 - Gateway cho phép bốn API trên không cần access token. Nginx giới hạn tần suất `/login`.
+- **Phân quyền:** `ROLE_ADMIN` cấp/gỡ role qua header `X-User-Roles` (gateway gắn từ JWT); hai endpoint này không nằm trong public-paths, luôn cần Bearer token hợp lệ.
 
 ## Database
 
