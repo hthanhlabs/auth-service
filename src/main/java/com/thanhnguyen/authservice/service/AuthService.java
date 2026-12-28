@@ -126,7 +126,7 @@ public class AuthService {
         Instant now = Instant.now();
         String tokenHash = tokenHasher.sha256hex(rawRefreshToken.trim());
 
-        RefreshToken storedToken = refreshTokenRepository.findByTokenHash(tokenHash)
+        RefreshToken storedToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
                 .orElseThrow(() -> new InvalidTokenException("Refresh Token khong hop le"));
 
         // 3. Kiem tra token co het han khong

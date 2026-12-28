@@ -1,6 +1,9 @@
 package com.thanhnguyen.authservice;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.thanhnguyen.authservice.service.RevokedTokenCacheService;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +17,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Map;
+import java.util.concurrent.*;
+import java.util.stream.IntStream;
+import java.util.List;
+
 
 @SpringBootTest(properties = {
         // ghi đè cấu hình H2 của profile test
@@ -56,6 +63,56 @@ class AuthApiIntegrationTest {
                 .expectStatus().isOk();
         post(client, "/api/auth/refresh", Map.of("refreshToken", refreshToken))
                 .expectStatus().isUnauthorized();
+    }
+
+
+    @Test
+    void concurrentRefreshWithSameTokenOnlyOneSucceeds() throws Exception {
+        WebTestClient client = WebTestClient.bindToApplicationContext(context).build();
+        Map<String, String> account = Map.of(
+                "username", "racetest01", "email", "racetest01@example.com", "password", "Passw0rd!123");
+
+        post(client, "/api/auth/register", account).expectStatus().isCreated();
+
+        Map<?, ?> loginBody = post(client, "/api/auth/login",
+                Map.of("identifier", "racetest01", "password", "Passw0rd!123"))
+                .expectStatus().isOk()
+                .expectBody(Map.class)
+                .returnResult()
+                .getResponseBody();
+        Object refreshToken = ((Map<?, ?>) loginBody.get("data")).get("refreshToken");
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch go = new CountDownLatch(1);
+
+        List<Future<Integer>> futures = IntStream.range(0, 2)
+                .mapToObj(i -> pool.<Integer>submit(() -> {
+                    ready.countDown();
+                    go.await();
+                    return post(client, "/api/auth/refresh", Map.of("refreshToken", refreshToken))
+                            .returnResult(Map.class)
+                            .getStatus()
+                            .value();
+                }))
+                .toList();
+
+        ready.await();
+        go.countDown();
+
+        long successCount = futures.stream()
+                .map(f -> {
+                    try {
+                        return f.get(10, TimeUnit.SECONDS);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .filter(status -> status == 200)
+                .count();
+
+        pool.shutdown();
+        assertThat(successCount).isEqualTo(1);
     }
 
     private WebTestClient.ResponseSpec post(WebTestClient client, String uri, Object body) {
