@@ -143,7 +143,7 @@ public class AuthService {
             log.warn("Phat hien Refresh Token bi tai su dung tu userId={}, familyId={}", user.getId(), storedToken.getFamilyId());
             refreshTokenRepository.revokeAllByFamilyId(storedToken.getFamilyId(), now);
             revokeAccessTokens(user);
-            throw new InvalidTokenException("Phat hien Refresh Token tai su dung, da thu hoi toan bo token");
+            throw new TokenReuseDetectedException("Phat hien Refresh Token tai su dung, da thu hoi toan bo token");
         }
 
         // 6. Kiem tra trang thai tai khoan

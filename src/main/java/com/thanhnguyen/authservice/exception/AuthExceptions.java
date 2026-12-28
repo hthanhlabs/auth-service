@@ -26,6 +26,12 @@ public class AuthExceptions {
         }
     }
 
+    public static class TokenReuseDetectedException extends InvalidTokenException {
+        public TokenReuseDetectedException(String message) {
+            super(message);
+        }
+    }
+
     public static class AccountNotActiveException extends RuntimeException {
         public AccountNotActiveException(String message) {
             super(message);

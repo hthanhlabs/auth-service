@@ -1,6 +1,7 @@
 package com.thanhnguyen.authservice.service;
 
 import com.thanhnguyen.authservice.exception.AuthExceptions.InvalidTokenException;
+import com.thanhnguyen.authservice.exception.AuthExceptions.TokenReuseDetectedException;
 import com.thanhnguyen.authservice.service.model.TokenPair;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,7 +54,7 @@ class AuthServiceSecurityTest {
         TokenPair second = authService.refresh(first.refreshToken());
 
         assertThatThrownBy(() -> authService.refresh(first.refreshToken()))
-                .isInstanceOf(InvalidTokenException.class);
+                .isInstanceOf(TokenReuseDetectedException.class);
 
         assertThatThrownBy(() -> authService.refresh(second.refreshToken()))
                 .isInstanceOf(InvalidTokenException.class);

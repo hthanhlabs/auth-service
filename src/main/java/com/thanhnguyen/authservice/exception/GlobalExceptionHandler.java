@@ -88,17 +88,28 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(TokenReuseDetectedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTokenReuse(
+            TokenReuseDetectedException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(
+                HttpStatus.UNAUTHORIZED,
+                "AUTH_TOKEN_REUSE_DETECTED",
+                ex.getMessage(),
+                request,
+                null
+        );
+    }
+
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidToken(
             InvalidTokenException ex,
             ServerHttpRequest request
     ) {
-        String code = ex.getMessage() != null && ex.getMessage().toLowerCase().contains("reuse")
-                ? "AUTH_TOKEN_REUSE_DETECTED"
-                : "AUTH_INVALID_TOKEN";
         return buildError(
                 HttpStatus.UNAUTHORIZED,
-                code,
+                "AUTH_INVALID_TOKEN",
                 ex.getMessage(),
                 request,
                 null
