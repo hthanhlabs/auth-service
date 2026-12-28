@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28
+
+### Sửa lỗi xử lý đồng thời
+- Trùng đăng ký đồng thời (hai request cùng username/email) trả 409 thay vì 500: bắt `DataIntegrityViolationException` ở tầng constraint, vì check tồn tại trước đó không chặn được race.
+- Thêm mã `AUTH_TOKEN_REUSE_DETECTED` dùng exception type riêng (`TokenReuseDetectedException`) thay vì dò chuỗi message.
+- Khoá dòng refresh token (`PESSIMISTIC_WRITE`) khi đọc để tránh cấp hai cặp token từ cùng một refresh token khi có request đồng thời.
+
 ## 2026-12-25
 
 ### Sửa lỗi bảo mật
@@ -36,10 +43,6 @@
 |---|---|---|
 | Chưa có CD | Deploy thủ công | Deploy, smoke test, rollback khi có VPS |
 | Chưa có role người xét duyệt, chưa có API cấp role | Chưa phục vụ được `review-service` | Bổ sung trước khi làm `review-service` |
-| Gateway không kiểm tra `ver` | Access token của phiên khác còn dùng được tới khi hết hạn | Lưu `tokenVersion` vào Redis để gateway so sánh |
-| Mã `AUTH_TOKEN_REUSE_DETECTED` không bao giờ được trả | Client không phân biệt được token bị dùng lại | Dùng exception riêng thay vì dò chuỗi message |
-| Đăng ký trùng đồng thời trả 500 | Sai mã lỗi | Bắt `DataIntegrityViolationException`, trả 409 |
-| Refresh đồng thời cùng một token chưa được khóa | Có thể cấp hai cặp token | Khóa bản ghi khi đọc |
 | Token hết hạn không được dọn | Bảng tăng dần | Job định kỳ |
 | WebFlux chạy cùng JPA blocking | Nghẽn event loop khi tải cao | Chuyển sang WebMVC |
 | Dependency Gateway không dùng đến | Image và bề mặt tấn công lớn hơn | Gỡ khỏi `build.gradle` |

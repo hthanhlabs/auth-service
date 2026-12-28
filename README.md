@@ -82,6 +82,7 @@ Lỗi có cùng cấu trúc, `success: false`, không có `data`, và có thêm 
 | 400 | `AUTH_INVALID_INPUT` | JSON sai hoặc thiếu |
 | 401 | `AUTH_INVALID_CREDENTIALS` | Sai tài khoản hoặc mật khẩu |
 | 401 | `AUTH_INVALID_TOKEN` | Refresh token sai, hết hạn hoặc đã bị thu hồi |
+| 401 | `AUTH_TOKEN_REUSE_DETECTED` | Refresh token đã bị thu hồi trước đó bị dùng lại — toàn bộ family bị thu hồi |
 | 404 | `AUTH_RESOURCE_NOT_FOUND` | Thiếu dữ liệu hệ thống (role mặc định) |
 | 409 | `AUTH_DUPLICATE_ACCOUNT` | Trùng username hoặc email |
 | 423 | `AUTH_ACCOUNT_NOT_ACTIVE` | Tài khoản không ở trạng thái `ACTIVE` |
@@ -93,7 +94,7 @@ Lỗi có cùng cấu trúc, `success: false`, không có `data`, và có thêm 
 - **Access token:** JWT HS256, sống 15 phút. Claim: `jti`, `sub` (user id), `roles`, `ver`, `iat`, `exp`.
 - **Refresh token:** chuỗi ngẫu nhiên, database chỉ lưu hash SHA-256. Cấu hình hiện tại sống 14 ngày.
 - **Xoay vòng:** mỗi lần refresh, token cũ bị thu hồi và token mới giữ cùng `familyId`.
-- **Phát hiện dùng lại:** dùng refresh token đã thu hồi sẽ thu hồi cả family và tăng `tokenVersion`.
+- **Phát hiện dùng lại:** dùng refresh token đã thu hồi trả `AUTH_TOKEN_REUSE_DETECTED`, thu hồi cả family và tăng `tokenVersion`; gateway so `ver` trong access token với `user:ver:<userId>` trong Redis để từ chối access token cũ ngay cả khi chưa hết hạn.
 - **Logout:** thu hồi mọi refresh token của user; `jti` của access token được gửi kèm được ghi vào database và Redis (`revoked:jti:<jti>`). Gateway từ chối token có `jti` này.
 - Mật khẩu được hash bằng BCrypt.
 - Gateway cho phép bốn API trên không cần access token. Nginx giới hạn tần suất `/login`.
