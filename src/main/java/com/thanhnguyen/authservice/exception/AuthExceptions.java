@@ -38,6 +38,7 @@ public class AuthExceptions {
         }
     }
 
+
     public static class AccountNotActiveException extends RuntimeException {
         public AccountNotActiveException(String message) {
             super(message);
