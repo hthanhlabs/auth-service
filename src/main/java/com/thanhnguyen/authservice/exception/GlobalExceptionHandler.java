@@ -9,6 +9,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -114,6 +115,22 @@ public class GlobalExceptionHandler {
                 request,
                 null
         );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(HttpStatus.FORBIDDEN, "AUTH_ACCESS_DENIED", ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(InvalidRoleOperationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRoleOperation(
+            InvalidRoleOperationException ex,
+            ServerHttpRequest request
+    ) {
+        return buildError(HttpStatus.CONFLICT, "AUTH_INVALID_ROLE_OPERATION", ex.getMessage(), request, null);
     }
 
     @ExceptionHandler(AccountNotActiveException.class)

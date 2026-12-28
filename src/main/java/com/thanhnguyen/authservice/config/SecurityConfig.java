@@ -34,6 +34,8 @@ public class SecurityConfig {
                                 "/api/auth/refresh",
                                 "/api/auth/logout"
                         ).permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/auth/users/*/roles").permitAll()
+                        .pathMatchers(HttpMethod.DELETE, "/api/auth/users/*/roles/*").permitAll()
                         .pathMatchers(
                                 "/actuator/health",
                                 "/actuator/info",
