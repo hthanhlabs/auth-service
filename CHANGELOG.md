@@ -48,7 +48,6 @@
 | Vấn đề | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
 | Chưa có CD | Deploy thủ công | Deploy, smoke test, rollback khi có VPS |
-| Chưa có role người xét duyệt, chưa có API cấp role | Chưa phục vụ được `review-service` | Bổ sung trước khi làm `review-service` |
 | Token hết hạn không được dọn | Bảng tăng dần | Job định kỳ |
 | WebFlux chạy cùng JPA blocking | Nghẽn event loop khi tải cao | Chuyển sang WebMVC |
 | Dependency Gateway không dùng đến | Image và bề mặt tấn công lớn hơn | Gỡ khỏi `build.gradle` |
