@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.support.WebExchangeBindException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebInputException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -67,6 +68,21 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNAUTHORIZED,
                 "AUTH_INVALID_CREDENTIALS",
                 ex.getMessage(),
+                request,
+                null
+        );
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            org.springframework.dao.DataIntegrityViolationException ex,
+            ServerHttpRequest request
+     ) {
+        log.warn("Unique constraint violated during write path={}", request.getPath().value());
+        return buildError(
+                HttpStatus.CONFLICT,
+                "AUTH_DUPLICATE_ACCOUNT",
+                "Username hoac Email da ton tai",
                 request,
                 null
         );
