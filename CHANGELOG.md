@@ -48,6 +48,4 @@
 | Vấn đề | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
 | Chưa có CD | Deploy thủ công | Deploy, smoke test, rollback khi có VPS |
-| Token hết hạn không được dọn | Bảng tăng dần | Job định kỳ |
 | WebFlux chạy cùng JPA blocking | Nghẽn event loop khi tải cao | Chuyển sang WebMVC |
-| Dependency Gateway không dùng đến | Image và bề mặt tấn công lớn hơn | Gỡ khỏi `build.gradle` |
